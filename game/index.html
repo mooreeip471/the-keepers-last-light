@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Keeper's Last Light — a lighthouse escape room</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+  <header id="topbar">
+    <div id="title-block">
+      <h1>The Keeper's Last Light</h1>
+      <p id="subtitle">one lamp room &middot; three locks &middot; a ferry at dawn</p>
+    </div>
+    <p id="objective" aria-live="polite"></p>
+    <div id="hud">
+      <span id="timer" title="Time in the lamp room">00:00</span>
+      <span id="clicks" title="Clicks so far">0 clicks</span>
+      <button id="hint-button" type="button" title="A hint, once the room has stalled you (H)">Hint</button>
+      <button id="restart-button" type="button" title="Start the night again">Restart</button>
+    </div>
+  </header>
+
+  <section id="stage">
+    <canvas id="room" width="1280" height="560" aria-label="The lighthouse lamp room. Click objects to examine and use them."></canvas>
+    <div id="panel-overlay" hidden>
+      <div id="panel-card" role="dialog" aria-modal="true"></div>
+    </div>
+  </section>
+
+  <p id="narration" aria-live="polite"></p>
+
+  <footer id="inventory-bar">
+    <span id="inventory-label">Inventory</span>
+    <div id="inventory-slots"></div>
+    <span id="inventory-tip">Click an item to select it, then click where it belongs.</span>
+  </footer>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
