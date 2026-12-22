@@ -4,7 +4,7 @@
 // drawn with canvas paths and gradients; there are no image files.
 
 import { DOOR_CODE, PAINTING_TIME_MINUTES } from './state.js';
-import { beamIsNorth } from './puzzles.js';
+import { beamFilter, beamIsNorth, digitsAreReadable } from './puzzles.js';
 
 export const ROOM_WIDTH = 1280;
 export const ROOM_HEIGHT = 560;
@@ -41,10 +41,10 @@ function roundedRect(ctx, x, y, w, h, r) {
 
 function plaqueLabel(ctx, cx, y, text) {
   ctx.save();
-  ctx.font = '600 11px "Segoe UI", Arial, sans-serif';
-  const w = ctx.measureText(text).width + 22;
-  ctx.fillStyle = 'rgba(6,18,22,0.78)';
-  roundedRect(ctx, cx - w / 2, y - 10, w, 20, 5);
+  ctx.font = '700 13px "Segoe UI", Arial, sans-serif';
+  const w = ctx.measureText(text).width + 26;
+  ctx.fillStyle = 'rgba(6,18,22,0.82)';
+  roundedRect(ctx, cx - w / 2, y - 12, w, 24, 6);
   ctx.fill();
   ctx.strokeStyle = 'rgba(201,151,63,0.65)';
   ctx.lineWidth = 1;
@@ -66,13 +66,13 @@ function seeded(seed) {
 function drawStoneWall(ctx, dawn) {
   const wall = ctx.createLinearGradient(0, 0, 0, ROOM_HEIGHT);
   if (dawn) {
-    wall.addColorStop(0, '#33565e');
-    wall.addColorStop(0.6, '#274a52');
-    wall.addColorStop(1, '#1c363e');
+    wall.addColorStop(0, '#406a72');
+    wall.addColorStop(0.6, '#315a62');
+    wall.addColorStop(1, '#24444c');
   } else {
-    wall.addColorStop(0, '#1d404b');
-    wall.addColorStop(0.55, PALETTE.stone);
-    wall.addColorStop(1, PALETTE.stoneDark);
+    wall.addColorStop(0, '#2a5563');
+    wall.addColorStop(0.55, '#214854');
+    wall.addColorStop(1, '#17323c');
   }
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
@@ -112,18 +112,58 @@ function drawStoneWall(ctx, dawn) {
   }
   // The cylinder's edges fall away into dark.
   const leftShade = ctx.createLinearGradient(0, 0, 190, 0);
-  leftShade.addColorStop(0, 'rgba(2,10,13,0.72)');
+  leftShade.addColorStop(0, 'rgba(2,10,13,0.5)');
   leftShade.addColorStop(1, 'rgba(2,10,13,0)');
   ctx.fillStyle = leftShade;
   ctx.fillRect(0, 0, 190, ROOM_HEIGHT);
   const rightShade = ctx.createLinearGradient(ROOM_WIDTH, 0, ROOM_WIDTH - 190, 0);
-  rightShade.addColorStop(0, 'rgba(2,10,13,0.72)');
+  rightShade.addColorStop(0, 'rgba(2,10,13,0.5)');
   rightShade.addColorStop(1, 'rgba(2,10,13,0)');
   ctx.fillStyle = rightShade;
   ctx.fillRect(ROOM_WIDTH - 190, 0, 190, ROOM_HEIGHT);
   // Ceiling band.
   ctx.fillStyle = 'rgba(4,14,18,0.55)';
   ctx.fillRect(0, 0, ROOM_WIDTH, 22);
+}
+
+// The brass name-plate over the window: the room's identity, readable
+// in a thumbnail, screwed to the stone like every keeper before you.
+function drawTitlePlaque(ctx) {
+  ctx.save();
+  const w = 470;
+  const x = ROOM_WIDTH / 2 - w / 2;
+  const y = 8;
+  const brassPlate = ctx.createLinearGradient(0, y, 0, y + 42);
+  brassPlate.addColorStop(0, '#8a6a34');
+  brassPlate.addColorStop(0.45, '#c9973f');
+  brassPlate.addColorStop(0.55, '#a87f3d');
+  brassPlate.addColorStop(1, '#6e4f22');
+  ctx.fillStyle = brassPlate;
+  roundedRect(ctx, x, y, w, 42, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#3a2a10';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#2c2114';
+  for (const screwX of [x + 16, x + w - 16]) {
+    ctx.beginPath();
+    ctx.arc(screwX, y + 21, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,233,184,0.7)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(screwX - 3.4, y + 21);
+    ctx.lineTo(screwX + 3.4, y + 21);
+    ctx.stroke();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 25px Georgia, serif';
+  ctx.fillStyle = 'rgba(255,240,205,0.55)';
+  ctx.fillText('THE KEEPER\u2019S LAST LIGHT', ROOM_WIDTH / 2, y + 22.5);
+  ctx.fillStyle = '#241806';
+  ctx.fillText('THE KEEPER\u2019S LAST LIGHT', ROOM_WIDTH / 2, y + 21);
+  ctx.restore();
 }
 
 function drawFloorAndRug(ctx, state) {
@@ -273,20 +313,30 @@ function drawWindow(ctx, state, fx) {
   const ferryY = seaY + 16 + Math.sin(fx.now / 650) * 3;
   ctx.fillStyle = dawn ? '#22333a' : '#07161d';
   ctx.beginPath();
-  ctx.moveTo(ferryX - 44, ferryY);
-  ctx.lineTo(ferryX + 46, ferryY);
-  ctx.lineTo(ferryX + 34, ferryY + 13);
-  ctx.lineTo(ferryX - 32, ferryY + 13);
+  ctx.moveTo(ferryX - 56, ferryY);
+  ctx.lineTo(ferryX + 58, ferryY);
+  ctx.lineTo(ferryX + 43, ferryY + 16);
+  ctx.lineTo(ferryX - 40, ferryY + 16);
   ctx.closePath();
   ctx.fill();
-  ctx.fillRect(ferryX - 26, ferryY - 15, 44, 15);
-  ctx.fillRect(ferryX + 22, ferryY - 24, 7, 24);
+  ctx.strokeStyle = dawn ? 'rgba(255,220,160,0.8)' : 'rgba(170,220,215,0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(ferryX - 56, ferryY);
+  ctx.lineTo(ferryX + 58, ferryY);
+  ctx.stroke();
+  ctx.fillStyle = dawn ? '#22333a' : '#07161d';
+  ctx.fillRect(ferryX - 33, ferryY - 19, 56, 19);
+  ctx.fillRect(ferryX + 28, ferryY - 30, 9, 30);
   ctx.fillStyle = dawn ? '#ffe2a8' : '#ffd98a';
+  ctx.shadowColor = '#ffb84d';
+  ctx.shadowBlur = 7;
   for (let i = 0; i < 5; i += 1) {
     ctx.beginPath();
-    ctx.arc(ferryX - 18 + i * 10, ferryY - 8, 2.2, 0, Math.PI * 2);
+    ctx.arc(ferryX - 23 + i * 13, ferryY - 10, 2.8, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.shadowBlur = 0;
 
   // Rain needling the glass.
   if (!dawn) {
@@ -337,30 +387,37 @@ function drawWindow(ctx, state, fx) {
 }
 
 function drawNorthWallNumbers(ctx, state) {
-  const lit = state.fuseInstalled && beamIsNorth(state);
+  const lit = digitsAreReadable(state);
+  const ghosted = state.fuseInstalled && beamIsNorth(state) && !lit;
   const known = state.codeSeen;
   ctx.save();
-  ctx.fillStyle = 'rgba(8,22,27,0.55)';
-  roundedRect(ctx, 452, 74, 142, 88, 8);
+  ctx.fillStyle = lit ? 'rgba(6,34,32,0.72)' : 'rgba(8,22,27,0.6)';
+  roundedRect(ctx, 438, 64, 172, 104, 10);
   ctx.fill();
-  ctx.strokeStyle = lit ? 'rgba(240,196,106,0.9)' : 'rgba(120,160,155,0.35)';
-  ctx.lineWidth = lit ? 2.5 : 1.5;
+  ctx.strokeStyle = lit
+    ? 'rgba(55,224,200,0.95)'
+    : ghosted
+      ? 'rgba(255,184,77,0.6)'
+      : 'rgba(140,185,180,0.45)';
+  ctx.lineWidth = lit ? 3.5 : 2;
   ctx.stroke();
   ctx.textAlign = 'center';
-  ctx.fillStyle = lit ? PALETTE.brassBright : 'rgba(160,195,190,0.55)';
-  ctx.font = '600 11px "Segoe UI", Arial, sans-serif';
-  ctx.fillText('N O R T H   W A L L', 523, 94);
-  ctx.font = '700 44px Georgia, serif';
+  ctx.fillStyle = lit ? '#8ff5e2' : 'rgba(175,210,205,0.7)';
+  ctx.font = '700 13px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('N O R T H   W A L L', 524, 88);
+  ctx.font = '700 58px Georgia, serif';
   if (lit) {
-    ctx.shadowColor = PALETTE.amber;
-    ctx.shadowBlur = 22;
-    ctx.fillStyle = '#ffe9b8';
+    ctx.shadowColor = 'rgba(55,224,200,0.95)';
+    ctx.shadowBlur = 30;
+    ctx.fillStyle = '#eafffa';
+  } else if (ghosted) {
+    ctx.fillStyle = 'rgba(255,214,150,0.38)';
   } else if (known) {
-    ctx.fillStyle = 'rgba(240,196,106,0.5)';
+    ctx.fillStyle = 'rgba(143,245,226,0.5)';
   } else {
-    ctx.fillStyle = 'rgba(190,215,208,0.16)';
+    ctx.fillStyle = 'rgba(190,215,208,0.2)';
   }
-  ctx.fillText(DOOR_CODE.split('').join(' '), 523, 140);
+  ctx.fillText(DOOR_CODE.split('').join(' '), 524, 146);
   ctx.restore();
 }
 
@@ -417,17 +474,18 @@ export function drawPaintingScene(ctx, x, y, w, h) {
   ctx.lineTo(towerX + towerW + w * 0.025, towerTop - h * 0.07);
   ctx.closePath();
   ctx.fill();
+  // The painted beam burns sea-glass green — the filter clue, in plain sight.
   const beamGradient = ctx.createLinearGradient(towerX + towerW, 0, x + w, 0);
-  beamGradient.addColorStop(0, 'rgba(255,220,150,0.85)');
-  beamGradient.addColorStop(1, 'rgba(255,220,150,0)');
+  beamGradient.addColorStop(0, 'rgba(120,255,230,0.95)');
+  beamGradient.addColorStop(1, 'rgba(55,224,200,0)');
   ctx.fillStyle = beamGradient;
   ctx.beginPath();
   ctx.moveTo(towerX + towerW, towerTop - h * 0.045);
-  ctx.lineTo(x + w, towerTop - h * 0.16);
-  ctx.lineTo(x + w, towerTop + h * 0.1);
+  ctx.lineTo(x + w, towerTop - h * 0.24);
+  ctx.lineTo(x + w, towerTop + h * 0.17);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#ffe9b8';
+  ctx.fillStyle = '#d8fff6';
   ctx.beginPath();
   ctx.arc(towerX + towerW / 2, towerTop - h * 0.035, h * 0.028, 0, Math.PI * 2);
   ctx.fill();
@@ -440,12 +498,12 @@ export function drawPaintingScene(ctx, x, y, w, h) {
 function drawPainting(ctx) {
   ctx.save();
   ctx.fillStyle = '#6e4f22';
-  roundedRect(ctx, 248, 76, 168, 152, 4);
+  roundedRect(ctx, 240, 68, 186, 166, 5);
   ctx.fill();
   ctx.strokeStyle = PALETTE.brassBright;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.stroke();
-  drawPaintingScene(ctx, 258, 86, 148, 132);
+  drawPaintingScene(ctx, 251, 79, 164, 144);
   ctx.restore();
 }
 
@@ -516,7 +574,7 @@ function drawWallClock(ctx, state, fx) {
   // Pendulum case below the dial; its little door is the secret compartment.
   ctx.save();
   ctx.fillStyle = PALETTE.woodDark;
-  roundedRect(ctx, 906, 196, 56, 92, 6);
+  roundedRect(ctx, 904, 204, 60, 88, 6);
   ctx.fill();
   ctx.strokeStyle = 'rgba(240,196,106,0.4)';
   ctx.lineWidth = 1.5;
@@ -541,8 +599,8 @@ function drawWallClock(ctx, state, fx) {
   drawClockFace(
     ctx,
     934,
-    144,
-    58,
+    142,
+    65,
     state.clockMinutes,
     state.clockSolved ? (fx.now % 60000) / 60000 : null,
   );
@@ -582,22 +640,25 @@ function drawCabinet(ctx, state) {
       roundedRect(ctx, doorX, y + 196, w / 2 - 26, 150, 6);
       ctx.stroke();
     }
-    ctx.strokeStyle = '#9fb8b2';
-    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#c8d8d2';
+    ctx.lineWidth = 9;
     ctx.beginPath();
-    ctx.arc(x + w / 2, y + 196, 17, Math.PI, 0);
+    ctx.arc(x + w / 2, y + 192, 21, Math.PI, 0);
     ctx.stroke();
     ctx.fillStyle = PALETTE.brass;
-    roundedRect(ctx, x + w / 2 - 24, y + 196, 48, 42, 7);
+    ctx.shadowColor = 'rgba(255,184,77,0.5)';
+    ctx.shadowBlur = 12;
+    roundedRect(ctx, x + w / 2 - 28, y + 192, 56, 50, 9);
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.strokeStyle = '#6e4f22';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.fillStyle = '#2c2114';
     ctx.beginPath();
-    ctx.arc(x + w / 2, y + 212, 6, 0, Math.PI * 2);
+    ctx.arc(x + w / 2, y + 212, 7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillRect(x + w / 2 - 3, y + 212, 6, 13);
+    ctx.fillRect(x + w / 2 - 3.5, y + 212, 7, 15);
   } else {
     // Open: shelves of oil cans and wicks, doors swung wide.
     ctx.fillStyle = '#0d2027';
@@ -633,6 +694,28 @@ function drawCabinet(ctx, state) {
     ctx.lineTo(x + w, y + h - 8);
     ctx.closePath();
     ctx.fill();
+    // The great padlock, sprung open and hanging from the hasp — the
+    // first lock, beaten, still on show.
+    ctx.save();
+    ctx.translate(x + w + 14, y + 196);
+    ctx.rotate(0.16);
+    ctx.strokeStyle = '#c8d8d2';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.arc(6, -16, 21, Math.PI * 0.95, Math.PI * 2.25);
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.brass;
+    roundedRect(ctx, -28, -8, 56, 50, 9);
+    ctx.fill();
+    ctx.strokeStyle = '#6e4f22';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#2c2114';
+    ctx.beginPath();
+    ctx.arc(0, 12, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(-3.5, 12, 7, 15);
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -795,17 +878,17 @@ function drawDoorAndKeypad(ctx, state, fx) {
     // Dogging wheel.
     const wheelX = doorX + doorW / 2;
     const wheelY = doorY + 238;
-    ctx.strokeStyle = '#9fb8b2';
-    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#c8d8d2';
+    ctx.lineWidth = 10;
     ctx.beginPath();
-    ctx.arc(wheelX, wheelY, 40, 0, Math.PI * 2);
+    ctx.arc(wheelX, wheelY, 47, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 7;
     for (let spoke = 0; spoke < 4; spoke += 1) {
       const angle = (spoke / 4) * Math.PI * 2 + 0.4;
       ctx.beginPath();
       ctx.moveTo(wheelX, wheelY);
-      ctx.lineTo(wheelX + Math.cos(angle) * 40, wheelY + Math.sin(angle) * 40);
+      ctx.lineTo(wheelX + Math.cos(angle) * 47, wheelY + Math.sin(angle) * 47);
       ctx.stroke();
     }
     ctx.fillStyle = PALETTE.brass;
@@ -828,48 +911,59 @@ function drawDoorAndKeypad(ctx, state, fx) {
   }
   ctx.restore();
 
-  // The keypad on the wall beside the door.
+  // The keypad on the wall beside the door, big and lit.
   ctx.save();
-  const padX = 1006;
-  const padY = 240;
+  const padX = 996;
+  const padY = 226;
+  if (state.fuseInstalled) {
+    ctx.shadowColor = 'rgba(255,184,77,0.65)';
+    ctx.shadowBlur = 22;
+  }
   ctx.fillStyle = '#13262d';
-  roundedRect(ctx, padX, padY, 58, 98, 8);
+  roundedRect(ctx, padX, padY, 72, 120, 10);
   ctx.fill();
-  ctx.strokeStyle = state.fuseInstalled ? PALETTE.brassBright : 'rgba(140,175,170,0.45)';
-  ctx.lineWidth = 2;
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = state.fuseInstalled ? PALETTE.brassBright : 'rgba(140,175,170,0.5)';
+  ctx.lineWidth = 3;
   ctx.stroke();
   ctx.fillStyle = state.fuseInstalled ? '#3a2a10' : '#0a181d';
-  roundedRect(ctx, padX + 8, padY + 9, 42, 20, 4);
+  roundedRect(ctx, padX + 9, padY + 10, 54, 26, 5);
   ctx.fill();
   if (state.fuseInstalled) {
     ctx.fillStyle = '#ffd98a';
-    ctx.font = '700 14px Consolas, monospace';
+    ctx.font = '700 18px Consolas, monospace';
     ctx.textAlign = 'center';
     const shown = state.doorOpen ? 'OPEN' : '•'.repeat(state.keypadEntry.length).padEnd(4, '–');
-    ctx.fillText(shown, padX + 29, padY + 24);
-    ctx.shadowColor = PALETTE.amber;
-    ctx.shadowBlur = 8;
+    ctx.fillText(shown, padX + 36, padY + 29);
+    ctx.shadowColor = state.doorOpen ? '#8fe3a0' : PALETTE.amber;
+    ctx.shadowBlur = 12;
     ctx.fillStyle = state.doorOpen ? '#8fe3a0' : '#ffb84d';
     ctx.beginPath();
-    ctx.arc(padX + 29, padY + 38, 3.4, 0, Math.PI * 2);
+    ctx.arc(padX + 36, padY + 47, 4.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
   }
   for (let row = 0; row < 4; row += 1) {
     for (let col = 0; col < 3; col += 1) {
-      ctx.fillStyle = state.fuseInstalled ? '#28505c' : '#1b333c';
-      roundedRect(ctx, padX + 8 + col * 15, padY + 46 + row * 12, 12, 9, 2.5);
+      ctx.fillStyle = state.fuseInstalled ? '#2f5c6a' : '#1b333c';
+      roundedRect(ctx, padX + 10 + col * 19, padY + 58 + row * 15, 15, 11, 3);
       ctx.fill();
+      if (state.fuseInstalled) {
+        ctx.fillStyle = 'rgba(255,233,184,0.85)';
+        ctx.beginPath();
+        ctx.arc(padX + 17.5 + col * 19, padY + 63.5 + row * 15, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
   ctx.restore();
 
   // The fuse box under the keypad.
   ctx.save();
-  const fuseX = 1000;
-  const fuseY = 372;
+  const fuseX = 996;
+  const fuseY = 366;
   ctx.fillStyle = '#2a2118';
-  roundedRect(ctx, fuseX, fuseY, 70, 88, 8);
+  roundedRect(ctx, fuseX, fuseY, 72, 94, 9);
   ctx.fill();
   ctx.strokeStyle = 'rgba(240,196,106,0.55)';
   ctx.lineWidth = 2;
@@ -954,10 +1048,11 @@ function beamAngleRadians(state) {
 }
 
 function drawBeam(ctx, state, fx) {
-  if (!state.fuseInstalled || state.doorOpen) return;
+  if (!state.fuseInstalled) return;
+  const filter = beamFilter(state);
   const angle = beamAngleRadians(state);
-  const length = 640;
-  const spread = 0.145;
+  const length = 660;
+  const spread = 0.17;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const gradient = ctx.createLinearGradient(
@@ -966,10 +1061,10 @@ function drawBeam(ctx, state, fx) {
     LAMP_X + Math.cos(angle) * length,
     LAMP_Y + Math.sin(angle) * length,
   );
-  const flicker = 0.9 + Math.sin(fx.now / 90) * 0.05;
-  gradient.addColorStop(0, `rgba(255,214,140,${0.5 * flicker})`);
-  gradient.addColorStop(0.55, `rgba(255,184,77,${0.26 * flicker})`);
-  gradient.addColorStop(1, 'rgba(255,184,77,0)');
+  const flicker = 0.92 + Math.sin(fx.now / 90) * 0.05;
+  gradient.addColorStop(0, `rgba(${filter.beam},${0.58 * flicker})`);
+  gradient.addColorStop(0.55, `rgba(${filter.beam},${0.3 * flicker})`);
+  gradient.addColorStop(1, `rgba(${filter.beam},0)`);
   ctx.fillStyle = gradient;
   ctx.beginPath();
   ctx.moveTo(LAMP_X, LAMP_Y);
@@ -977,16 +1072,97 @@ function drawBeam(ctx, state, fx) {
   ctx.lineTo(LAMP_X + Math.cos(angle + spread) * length, LAMP_Y + Math.sin(angle + spread) * length);
   ctx.closePath();
   ctx.fill();
+  // A bright core down the middle of the cone.
+  ctx.strokeStyle = `rgba(${filter.beam},${0.5 * flicker})`;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(LAMP_X, LAMP_Y);
+  ctx.lineTo(
+    LAMP_X + Math.cos(angle) * length * 0.72,
+    LAMP_Y + Math.sin(angle) * length * 0.72,
+  );
+  ctx.stroke();
+  // Dust motes drifting in the light.
+  ctx.fillStyle = filter.core;
+  for (let i = 0; i < 46; i += 1) {
+    const along = ((seeded(i + 210) + fx.now / 26000) % 1) * length * 0.85;
+    const across = (seeded(i + 320) - 0.5) * 2 * spread * along * 0.85;
+    const px = LAMP_X + Math.cos(angle) * along - Math.sin(angle) * across;
+    const py = LAMP_Y + Math.sin(angle) * along + Math.cos(angle) * across;
+    ctx.globalAlpha = 0.25 + seeded(i + 430) * 0.55;
+    ctx.beginPath();
+    ctx.arc(px, py, 1.4 + seeded(i + 540) * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
   // The pool of light where the beam rests.
   const poolDistance = beamIsNorth(state) ? 252 : 430;
   const poolX = LAMP_X + Math.cos(angle) * poolDistance;
   const poolY = LAMP_Y + Math.sin(angle) * poolDistance;
-  const pool = ctx.createRadialGradient(poolX, poolY, 6, poolX, poolY, 118);
-  pool.addColorStop(0, `rgba(255,220,150,${0.4 * flicker})`);
-  pool.addColorStop(1, 'rgba(255,220,150,0)');
+  const pool = ctx.createRadialGradient(poolX, poolY, 6, poolX, poolY, 132);
+  pool.addColorStop(0, `rgba(${filter.beam},${0.46 * flicker})`);
+  pool.addColorStop(1, `rgba(${filter.beam},0)`);
   ctx.fillStyle = pool;
   ctx.beginPath();
-  ctx.arc(poolX, poolY, 118, 0, Math.PI * 2);
+  ctx.arc(poolX, poolY, 132, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// The colour filter wheel beside the lens: amber, sea-glass and crimson
+// glass discs. The disc at the top tints the beam; click to turn it.
+function drawFilterWheel(ctx, state) {
+  const cx = 560;
+  const cy = 388;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.arc(cx + 4, cy + 6, 42, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1b333c';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.brass;
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  const discColours = ['#ffb84d', '#37e0c8', '#ff5a4d'];
+  for (let i = 0; i < 3; i += 1) {
+    const angle = -Math.PI / 2 + ((i - state.filterIndex) * Math.PI * 2) / 3;
+    const dx = cx + Math.cos(angle) * 24;
+    const dy = cy + Math.sin(angle) * 24;
+    const selected = i === state.filterIndex;
+    if (selected && state.fuseInstalled) {
+      ctx.shadowColor = discColours[i];
+      ctx.shadowBlur = 20;
+    }
+    ctx.fillStyle = discColours[i];
+    ctx.globalAlpha = selected ? 1 : 0.55;
+    ctx.beginPath();
+    ctx.arc(dx, dy, selected ? 16 : 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = selected ? '#fff6da' : 'rgba(20,30,34,0.8)';
+    ctx.lineWidth = selected ? 3 : 2;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath();
+    ctx.arc(dx - 5, dy - 6, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = PALETTE.brassBright;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+  ctx.fill();
+  // Pointer marking the disc in the beam's path.
+  ctx.fillStyle = PALETTE.brassBright;
+  ctx.beginPath();
+  ctx.moveTo(cx - 8, cy - 52);
+  ctx.lineTo(cx + 8, cy - 52);
+  ctx.lineTo(cx, cy - 40);
+  ctx.closePath();
   ctx.fill();
   ctx.restore();
 }
@@ -1154,25 +1330,28 @@ function drawLampMechanism(ctx, state, fx) {
     ctx.strokeRect(shaftX - 7, shaftY - 7, 14, 14);
   }
   ctx.restore();
+  drawFilterWheel(ctx, state);
 }
 
 function drawLabels(ctx) {
-  plaqueLabel(ctx, 127, 108, 'STORE CABINET');
-  plaqueLabel(ctx, 332, 62, 'PAINTING');
+  plaqueLabel(ctx, 127, 104, 'STORE CABINET');
+  plaqueLabel(ctx, 333, 54, 'PAINTING');
   plaqueLabel(ctx, 344, 530, 'TIDE DESK');
-  plaqueLabel(ctx, 934, 64, 'WALL CLOCK');
-  plaqueLabel(ctx, 1035, 226, 'KEYPAD');
-  plaqueLabel(ctx, 1035, 476, 'FUSE BOX');
-  plaqueLabel(ctx, 1164, 84, 'STEEL DOOR');
-  plaqueLabel(ctx, 665, 544, 'LAMP MECHANISM');
+  plaqueLabel(ctx, 934, 58, 'WALL CLOCK');
+  plaqueLabel(ctx, 1032, 210, 'KEYPAD');
+  plaqueLabel(ctx, 1032, 478, 'FUSE BOX');
+  plaqueLabel(ctx, 1164, 80, 'STEEL DOOR');
+  plaqueLabel(ctx, 560, 448, 'BEAM FILTER');
+  plaqueLabel(ctx, 700, 544, 'LAMP MECHANISM');
 }
 
 function drawHoverAndRipples(ctx, fx) {
   if (fx.hoverSpot) {
     const spot = fx.hoverSpot;
     ctx.save();
-    ctx.strokeStyle = 'rgba(240,196,106,0.85)';
-    ctx.lineWidth = 2.5;
+    const pulse = 0.65 + Math.sin(fx.now / 190) * 0.3;
+    ctx.strokeStyle = `rgba(240,196,106,${pulse})`;
+    ctx.lineWidth = 3;
     ctx.setLineDash([9, 6]);
     ctx.shadowColor = PALETTE.amber;
     ctx.shadowBlur = 10;
@@ -1208,6 +1387,7 @@ export function drawRoom(ctx, state, fx) {
   drawDoorAndKeypad(ctx, state, fx);
   drawLantern(ctx, fx);
   drawBeam(ctx, state, fx);
+  drawTitlePlaque(ctx);
   drawLampMechanism(ctx, state, fx);
   drawLabels(ctx);
   drawHoverAndRipples(ctx, fx);
@@ -1215,7 +1395,7 @@ export function drawRoom(ctx, state, fx) {
   // Vignette: the room presses in at the edges.
   const vignette = ctx.createRadialGradient(640, 280, 380, 640, 280, 820);
   vignette.addColorStop(0, 'rgba(0,0,0,0)');
-  vignette.addColorStop(1, state.won ? 'rgba(20,16,8,0.32)' : 'rgba(0,0,0,0.52)');
+  vignette.addColorStop(1, state.won ? 'rgba(20,16,8,0.22)' : 'rgba(0,0,0,0.34)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
   if (fx.flash > 0) {

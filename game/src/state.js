@@ -11,6 +11,15 @@ export const DOOR_CODE = '1907';
 // The beam turns in eight steps; step 2 holds it on the north wall.
 export const BEAM_STEP_COUNT = 8;
 export const BEAM_NORTH_STEP = 2;
+// The lamp's colour filter wheel. The etched numbers were cut with salt
+// and only read under sea-glass light — the colour the keeper painted
+// his beam, and wrote about in the logbook.
+export const BEAM_FILTERS = [
+  { id: 'amber', name: 'Amber', beam: '255,184,77', core: '#ffd98a' },
+  { id: 'seaGlass', name: 'Sea-glass', beam: '55,224,200', core: '#c8fff4' },
+  { id: 'crimson', name: 'Crimson', beam: '255,90,77', core: '#ffd2c8' },
+];
+export const READING_FILTER_ID = 'seaGlass';
 
 export const ITEMS = {
   brassKey: {
@@ -51,6 +60,7 @@ export function createInitialState(now = 0) {
     fuseInstalled: false,
     crankInstalled: false,
     beamStep: 0,
+    filterIndex: 0,
     codeSeen: false,
     doorOpen: false,
     won: false,

@@ -38,7 +38,8 @@ export function renderLogPagePanel(card, state, handlers) {
     'always kept. Set the wall clock by my painting.\n\n' +
     'And if the door ever locks you in, keeper: my numbers are cut in the ' +
     'north wall, where no eye reads them plain. Fit the crank, hold the ' +
-    'beam north, and let the light read them for you.\u201d</span>';
+    'beam north, and turn the filter wheel to the colour I painted the ' +
+    'beam. Salt-cut numbers only answer sea-glass light.\u201d</span>';
   card.append(text);
   closeButton(card, 'Fold it away (Esc)', handlers.onClose);
 }
@@ -47,8 +48,8 @@ export function renderPaintingPanel(card, state, handlers) {
   panelShell(
     card,
     'The Keeper\u2019s Painting',
-    'His own light at dusk, painted from memory — and his clock in the corner, ' +
-      'painted at the hour he always kept: 4:35.',
+    'His own light at dusk, painted from memory: his clock in the corner ' +
+      'at the hour he always kept, 4:35 — and his beam burning sea-glass green.',
   );
   const canvas = document.createElement('canvas');
   canvas.id = 'painting-canvas';

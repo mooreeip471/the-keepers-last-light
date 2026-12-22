@@ -16,6 +16,7 @@ function midGameState(state) {
   state.fuseInstalled = true;
   state.crankInstalled = true;
   state.beamStep = 2;
+  state.filterIndex = 1; // sea-glass: the reading colour
   state.codeSeen = true;
   for (const itemId of ['brassKey', 'crankHandle', 'logPage', 'glassFuse']) {
     addItem(state, itemId);
@@ -31,15 +32,15 @@ export function applyShotState(state, shotName) {
     case 'cover': {
       midGameState(state);
       state.message =
-        'The beam holds on the north wall — and four faded numbers glow ' +
-        'where the light rests: 1 · 9 · 0 · 7. The keeper\u2019s numbers.';
+        'Sea-glass light on the north wall — and four faded numbers stand ' +
+        'out of the stone: 1 · 9 · 0 · 7. The keeper\u2019s numbers.';
       return true;
     }
     case 'keypad': {
       midGameState(state);
       state.panel = 'keypad';
-      state.keypadEntry = '19';
-      state.clicks = 52;
+      state.keypadEntry = '190';
+      state.clicks = 54;
       state.message = 'The keypad glows amber. Four numbers, keeper. You have seen them lit.';
       return true;
     }

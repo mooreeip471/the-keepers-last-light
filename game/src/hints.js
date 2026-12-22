@@ -14,9 +14,10 @@ const OBJECTIVES = {
   3: 'Objective: read the logbook page; the room keeps its own instructions.',
   4: 'Objective: power the lamp and the door keypad.',
   5: 'Objective: fit what is missing — fuse for power, crank for aim.',
-  6: 'Objective: turn the crank until the beam rests on the north wall.',
-  7: 'Objective: enter the keeper\u2019s numbers on the door keypad.',
-  8: 'The light is lit. The ferry is safe. You are free.',
+  6: 'Objective: crank the beam to the north wall, in the colour he painted.',
+  7: 'Objective: the beam is north — now give it the right colour.',
+  8: 'Objective: enter the keeper\u2019s numbers on the door keypad.',
+  9: 'The light is lit. The ferry is safe. You are free.',
 };
 
 const HINTS_BY_STAGE = {
@@ -46,16 +47,21 @@ const HINTS_BY_STAGE = {
     'Select whichever you have not fitted — crank or fuse — and click its home.',
   ],
   6: [
-    'The logbook: stop the beam where the old keeper wrote. North.',
-    'Click the lamp mechanism to turn the crank. Watch where the beam rests each time.',
-    'Keep turning until the beam holds on the north wall, left of the window. Numbers will glow.',
+    'The logbook: stop the beam where the old keeper wrote. North — and in his colour.',
+    'Click the lamp mechanism to crank the beam round. The filter wheel beside the lens tints it.',
+    'Crank until the beam holds on the north wall, left of the window, then mind its colour.',
   ],
   7: [
+    'The beam is in the right place and the wrong colour. The painting shows the right one.',
+    'His painted beam burns sea-glass green. The filter wheel beside the lens turns the glass.',
+    'Click the filter wheel until the beam burns sea-glass green. The numbers will stand out.',
+  ],
+  8: [
     'Four numbers, lit on the north wall. The keypad by the door is listening.',
     'Click the keypad and type the numbers exactly as the beam showed them.',
     'The numbers are 1 · 9 · 0 · 7. Enter them on the keypad and press Enter.',
   ],
-  8: ['Dawn is doing the rest.'],
+  9: ['Dawn is doing the rest.'],
 };
 
 export function objectiveForState(state) {

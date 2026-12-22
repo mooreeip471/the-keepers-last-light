@@ -5,15 +5,18 @@
 // The chain, in the order the room teaches it:
 //   1. rug corner -> brass key -> store cabinet -> crank + torn logbook page
 //   2. painting's clock (4:35) -> wall-clock dial -> hidden fuse
-//   3. fuse powers lamp + keypad; crank aims the beam at the north wall,
-//      lighting the keeper's numbers; the keypad takes them and the
-//      steel door opens onto dawn.
+//   3. fuse powers lamp + keypad; crank aims the beam at the north wall
+//      and the filter wheel turns it sea-glass, the colour in the
+//      painting, so the keeper's numbers read; the keypad takes them
+//      and the steel door opens onto dawn.
 
 import {
+  BEAM_FILTERS,
   BEAM_NORTH_STEP,
   BEAM_STEP_COUNT,
   DOOR_CODE,
   PAINTING_TIME_MINUTES,
+  READING_FILTER_ID,
   addItem,
   formatClockTime,
   hasItem,
@@ -25,6 +28,29 @@ function result(ok, message, sound = 'click', progress = false) {
 
 export function beamIsNorth(state) {
   return state.beamStep === BEAM_NORTH_STEP;
+}
+
+export function beamFilter(state) {
+  return BEAM_FILTERS[state.filterIndex % BEAM_FILTERS.length];
+}
+
+// The numbers read only when the beam both rests on the north wall and
+// burns sea-glass green, the colour in the keeper's painting.
+export function digitsAreReadable(state) {
+  return state.fuseInstalled && beamIsNorth(state) && beamFilter(state).id === READING_FILTER_ID;
+}
+
+function revealCodeIfReadable(state) {
+  if (!digitsAreReadable(state)) return null;
+  const firstSight = !state.codeSeen;
+  state.codeSeen = true;
+  return result(
+    true,
+    'Sea-glass light on the north wall — and four faded numbers stand ' +
+      'out of the stone: 1 · 9 · 0 · 7. The keeper\u2019s numbers.',
+    'chime',
+    firstSight,
+  );
 }
 
 export function lampIsPowered(state) {
@@ -99,9 +125,10 @@ export function examinePainting(state) {
   return result(
     true,
     firstLook
-      ? 'The old keeper painted his own light, clock and all. ' +
-        'His painted clock reads 4:35 — always 4:35.'
-      : 'His painted clock still reads 4:35. It is the only honest clock in the room.',
+      ? 'The old keeper painted his own light, clock and all. His painted ' +
+        'clock reads 4:35 — and his painted beam burns sea-glass green.'
+      : 'His clock still reads 4:35, and his beam still burns sea-glass ' +
+        'green. The painting keeps both of his secrets in plain sight.',
     'soft',
     firstLook,
   );
@@ -232,14 +259,14 @@ export function turnCrank(state) {
   }
   state.beamStep = (state.beamStep + 1) % BEAM_STEP_COUNT;
   if (beamIsNorth(state)) {
-    const firstSight = !state.codeSeen;
-    state.codeSeen = true;
+    const revealed = revealCodeIfReadable(state);
+    if (revealed) return revealed;
     return result(
-      true,
-      'The beam holds on the north wall — and four faded numbers glow ' +
-        'where the light rests: 1 · 9 · 0 · 7. The keeper\u2019s numbers.',
-      'chime',
-      firstSight,
+      false,
+      `The beam holds on the north wall, but under ${beamFilter(state).name.toLowerCase()} ` +
+        'light the scratches stay ghosts. The logbook swore by another ' +
+        'colour — the colour of the beam in his painting. Turn the filter wheel.',
+      'ratchet',
     );
   }
   const beamPlaces = [
@@ -257,6 +284,38 @@ export function turnCrank(state) {
     `Ratchet, gear, lens: the beam swings ${beamPlaces[state.beamStep]}. ` +
       'The logbook said to stop it on the north wall.',
     'ratchet',
+  );
+}
+
+// The filter wheel beside the lens: amber, sea-glass, crimson glass
+// discs that tint the beam. Cycling it while the beam rests north is
+// how the numbers are read; cycling it any other time is harmless.
+export function cycleBeamFilter(state) {
+  state.filterIndex = (state.filterIndex + 1) % BEAM_FILTERS.length;
+  const filter = beamFilter(state);
+  const revealed = revealCodeIfReadable(state);
+  if (revealed) return revealed;
+  if (!state.fuseInstalled) {
+    return result(
+      false,
+      `The filter wheel clicks round to ${filter.name.toLowerCase()} glass. ` +
+        'Pretty, and useless until the lamp has power.',
+      'clunk',
+    );
+  }
+  if (beamIsNorth(state)) {
+    return result(
+      false,
+      `${filter.name} light washes the north wall and the scratches stay ` +
+        'ghosts. Not this colour. The painting knows.',
+      'clunk',
+    );
+  }
+  return result(
+    false,
+    `The filter wheel clicks round and the beam burns ${filter.name.toLowerCase()}. ` +
+      'The logbook: hold it north, in the colour he painted.',
+    'clunk',
   );
 }
 
@@ -327,8 +386,9 @@ export function submitKeypadCode(state, now = 0) {
 // How far along the chain the player is; hints and the objective line
 // both read this, so they can never disagree with the locks.
 export function progressStage(state) {
-  if (state.won) return 8;
-  if (state.codeSeen) return 7;
+  if (state.won) return 9;
+  if (state.codeSeen) return 8;
+  if (state.crankInstalled && state.fuseInstalled && beamIsNorth(state)) return 7;
   if (state.crankInstalled && state.fuseInstalled) return 6;
   if (state.fuseInstalled || state.crankInstalled) return 5;
   if (state.clockSolved) return 4;

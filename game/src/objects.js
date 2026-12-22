@@ -4,6 +4,8 @@
 // canvas space of 1280x560 that room-art.js paints.
 
 import {
+  cycleBeamFilter,
+  digitsAreReadable,
   examinePainting,
   liftRugCorner,
   openClockDial,
@@ -16,12 +18,13 @@ import {
 // Ordered by priority: small, specific things first, broad scenery last,
 // so the keypad wins over the door and the mechanism wins over the rug.
 export const HOTSPOTS = [
-  { id: 'keypad', label: 'Door keypad', x: 1000, y: 232, w: 66, h: 112 },
-  { id: 'fuseBox', label: 'Fuse box', x: 994, y: 366, w: 78, h: 98 },
-  { id: 'clock', label: 'Wall clock', x: 868, y: 78, w: 132, h: 132 },
-  { id: 'painting', label: 'Painting', x: 244, y: 72, w: 176, h: 162 },
-  { id: 'northWall', label: 'North wall', x: 444, y: 66, w: 158, h: 104 },
+  { id: 'keypad', label: 'Door keypad', x: 990, y: 220, w: 84, h: 132 },
+  { id: 'fuseBox', label: 'Fuse box', x: 990, y: 362, w: 84, h: 102 },
+  { id: 'clock', label: 'Wall clock', x: 860, y: 70, w: 148, h: 148 },
+  { id: 'painting', label: 'Painting', x: 234, y: 62, w: 196, h: 180 },
+  { id: 'northWall', label: 'North wall', x: 430, y: 58, w: 190, h: 118 },
   { id: 'cabinet', label: 'Store cabinet', x: 34, y: 116, w: 186, h: 388 },
+  { id: 'filterWheel', label: 'Beam filter wheel', x: 512, y: 340, w: 96, h: 96 },
   { id: 'mechanism', label: 'Lamp mechanism', x: 536, y: 292, w: 258, h: 228 },
   { id: 'desk', label: 'Tide desk', x: 234, y: 346, w: 218, h: 158 },
   { id: 'door', label: 'Steel door', x: 1080, y: 92, w: 168, h: 420 },
@@ -56,10 +59,10 @@ const EXAMINE_TEXT = {
     'Its keypad wants four numbers.',
   northWallDark:
     'The north wall: cold stone, salt bloom, and scratches too faint to ' +
-    'read in this light. The logbook mentioned this wall.',
+    'read in this light. The logbook mentioned this wall — and a colour.',
   northWallLit:
-    'In the held beam the scratches resolve: 1 · 9 · 0 · 7, cut deep by a ' +
-    'keeper who trusted light more than memory.',
+    'In the sea-glass beam the scratches resolve: 1 · 9 · 0 · 7, cut deep ' +
+    'by a keeper who trusted light more than memory.',
 };
 
 export function activateHotspot(state, hotspotId) {
@@ -76,10 +79,16 @@ export function activateHotspot(state, hotspotId) {
       return tryFuseBox(state);
     case 'mechanism':
       return tryLampMechanism(state);
+    case 'filterWheel':
+      return cycleBeamFilter(state);
     case 'keypad':
       return openKeypad(state);
     case 'northWall':
-      return examine(state.codeSeen ? EXAMINE_TEXT.northWallLit : EXAMINE_TEXT.northWallDark);
+      return examine(
+        digitsAreReadable(state) || state.codeSeen
+          ? EXAMINE_TEXT.northWallLit
+          : EXAMINE_TEXT.northWallDark,
+      );
     case 'door':
       if (state.doorOpen) {
         return examine('Dawn air, wet stone, gulls. The way down is yours.', 'soft');

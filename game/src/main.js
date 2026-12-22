@@ -80,7 +80,11 @@ function renderPanel() {
   }
   panelOverlay.hidden = false;
   panelCard.style.maxWidth =
-    state.panel === 'keypad' ? '430px' : state.panel === 'clock' ? '470px' : '560px';
+    state.panel === 'keypad' ? '500px' : state.panel === 'clock' ? '500px' : '560px';
+  // The dawn panel steps aside so the lit window, ferry and open door
+  // stay in frame behind it.
+  panelOverlay.style.justifyContent = state.panel === 'win' ? 'flex-start' : 'center';
+  panelOverlay.style.paddingLeft = state.panel === 'win' ? '30px' : '0';
   if (state.panel === 'keypad') renderKeypadPanel(panelCard, state, panelHandlers);
   else if (state.panel === 'clock') renderClockPanel(panelCard, state, panelHandlers);
   else if (state.panel === 'log') renderLogPagePanel(panelCard, state, panelHandlers);
