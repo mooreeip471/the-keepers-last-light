@@ -148,7 +148,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 84px;
+  min-height: 94px;
   padding: 6px 14px;
   background: linear-gradient(180deg, rgba(22, 48, 58, 0.75), rgba(8, 24, 30, 0.9));
   border: 1px solid #2b4a52;
@@ -170,8 +170,8 @@ button:disabled {
 }
 
 .inventory-slot {
-  width: 86px;
-  height: 70px;
+  width: 108px;
+  height: 80px;
   border: 1px dashed #3d5c60;
   border-radius: 8px;
   display: flex;
@@ -187,8 +187,8 @@ button:disabled {
 }
 
 .inventory-item {
-  width: 86px;
-  height: 70px;
+  width: 108px;
+  height: 80px;
   padding: 4px 2px 2px;
   border: 1px solid var(--brass);
   border-radius: 8px;
@@ -201,10 +201,11 @@ button:disabled {
   position: relative;
 }
 
-.inventory-item svg { width: 36px; height: 36px; }
+.inventory-item svg { width: 46px; height: 46px; }
 
 .inventory-item .item-name {
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--parchment);
   text-align: center;
@@ -256,7 +257,7 @@ button:disabled {
   border: 2px solid var(--brass);
   border-radius: 14px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 34px rgba(255, 184, 77, 0.18);
-  padding: 20px 26px 22px;
+  padding: 14px 26px 16px;
   max-width: 520px;
   text-align: center;
   animation: panel-rise 0.22s ease-out;
@@ -293,17 +294,17 @@ button:disabled {
 }
 
 #panel-card .panel-close {
-  margin-top: 16px;
+  margin-top: 11px;
 }
 
 /* keypad */
 
 .keypad-display {
-  margin: 0 auto 14px;
-  width: 216px;
-  padding: 10px 0;
+  margin: 0 auto 12px;
+  width: 264px;
+  padding: 8px 0;
   font-family: "Consolas", "Menlo", monospace;
-  font-size: 34px;
+  font-size: 42px;
   letter-spacing: 0.45em;
   text-indent: 0.45em;
   color: #ffd98a;
@@ -318,14 +319,14 @@ button:disabled {
 
 .keypad-grid {
   display: grid;
-  grid-template-columns: repeat(3, 68px);
-  gap: 9px;
+  grid-template-columns: repeat(3, 84px);
+  gap: 11px;
   justify-content: center;
 }
 
 .keypad-grid button {
-  height: 54px;
-  font-size: 22px;
+  height: 52px;
+  font-size: 26px;
   font-weight: 600;
   border-radius: 9px;
   background: linear-gradient(180deg, #28505c, #16333d);
